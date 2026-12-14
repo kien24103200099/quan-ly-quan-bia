@@ -1,0 +1,2663 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Quán Bi-a | Trương Trung Kiên - UNETI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js for Revenue Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            300: '#6ee7b7',
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar & Print Styles */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .billiard-felt {
+            background: radial-gradient(circle at center, #059669 0%, #064e3b 100%);
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.1); opacity: 0; }
+            100% { transform: scale(0.95); opacity: 0; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 2s infinite;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-invoice, #printable-invoice * {
+                visibility: visible;
+            }
+            #printable-invoice {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+                padding: 20px;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- ========================================== -->
+    <!-- MÀN HÌNH ĐĂNG NHẬP (LOGIN SCREEN)          -->
+    <!-- ========================================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-emerald-800/20">
+            <!-- Header Banner -->
+            <div class="billiard-felt p-6 text-center text-white relative overflow-hidden">
+                <div class="w-16 h-16 bg-white/15 backdrop-blur-md rounded-2xl mx-auto flex items-center justify-center mb-3 border border-white/25 shadow-lg">
+                    <span class="text-3xl font-black text-amber-300">🎱</span>
+                </div>
+                <h1 class="text-xl font-extrabold tracking-tight">UNETI BILLIARDS CLUB</h1>
+                <p class="text-emerald-200 text-xs mt-1">Hệ thống Quản lý Quán Bi-a Chuyên nghiệp</p>
+                <div class="mt-3 inline-block bg-emerald-950/60 px-3 py-1 rounded-full text-[11px] text-emerald-100 border border-emerald-500/30">
+                    Đồ án SV: <strong>Trương Trung Kiên</strong> • MSV: <strong>24103200099</strong>
+                </div>
+            </div>
+
+            <!-- Login Form -->
+            <div class="p-6 sm:p-8">
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Tên đăng nhập</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input type="text" id="login-username" value="admin" required
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"
+                                placeholder="Nhập tên đăng nhập...">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Mật khẩu</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" id="login-password" value="123456" required
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"
+                                placeholder="Nhập mật khẩu...">
+                        </div>
+                    </div>
+                    <button type="submit"
+                        class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold rounded-xl shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập hệ thống
+                    </button>
+                </form>
+
+                <!-- Quick Demo Login Buttons -->
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <p class="text-xs text-center text-slate-400 font-medium mb-3">ĐĂNG NHẬP NHANH (TÀI KHOẢN DEMO BẢO VỆ ĐỒ ÁN)</p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="quickLogin('admin')"
+                            class="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-left transition group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-emerald-800">Quản lý (Admin)</span>
+                                <i class="fa-solid fa-crown text-amber-500 text-xs"></i>
+                            </div>
+                            <div class="text-[11px] text-emerald-600 mt-0.5 truncate">Trương Trung Kiên</div>
+                        </button>
+                        <button type="button" onclick="quickLogin('staff')"
+                            class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left transition group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-700">Thu ngân (Staff)</span>
+                                <i class="fa-solid fa-headset text-sky-500 text-xs"></i>
+                            </div>
+                            <div class="text-[11px] text-slate-500 mt-0.5 truncate">Nguyễn Minh Anh</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- GIAO DIỆN CHÍNH (MAIN APPLICATION)         -->
+    <!-- ========================================== -->
+    <div id="main-app" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+        <!-- Mobile Top Navbar -->
+        <header class="lg:hidden bg-emerald-950 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-md">
+            <div class="flex items-center gap-2.5">
+                <span class="text-2xl">🎱</span>
+                <div>
+                    <h1 class="font-bold text-sm leading-tight">UNETI BILLIARDS</h1>
+                    <p class="text-[10px] text-emerald-300" id="mobile-user-badge">Trương Trung Kiên (Admin)</p>
+                </div>
+            </div>
+            <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+        </header>
+
+        <!-- Sidebar Backdrop for Mobile -->
+        <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-emerald-950 text-slate-200 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-xl shrink-0">
+            <!-- Brand Logo -->
+            <div class="p-5 border-b border-emerald-900/80 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-xl shadow-inner border border-emerald-400/30">
+                        🎱
+                    </div>
+                    <div>
+                        <h2 class="font-extrabold text-white text-base tracking-tight">UNETI BILLIARDS</h2>
+                        <span class="text-[11px] text-emerald-400 font-medium block">Quản lý Quán Bi-a v1.0</span>
+                    </div>
+                </div>
+                <button onclick="toggleMobileSidebar()" class="lg:hidden text-emerald-300 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Active User Shift Card -->
+            <div class="p-4 mx-3 mt-4 rounded-xl bg-emerald-900/60 border border-emerald-800/80">
+                <div class="flex items-center gap-3">
+                    <div id="user-avatar" class="w-10 h-10 rounded-full bg-amber-400 text-emerald-950 font-bold flex items-center justify-center text-sm shrink-0 shadow">
+                        TK
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p id="sidebar-user-name" class="text-sm font-bold text-white truncate">Trương Trung Kiên</p>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span id="sidebar-user-role" class="text-xs text-emerald-300 font-medium">Quản lý (Admin)</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Role Switcher for Demo -->
+                <div class="mt-3 pt-2.5 border-t border-emerald-800/60 flex items-center justify-between text-[11px]">
+                    <span class="text-emerald-300/80">Đổi vai trò nhanh:</span>
+                    <button onclick="switchRoleQuickly()" class="px-2 py-1 rounded-md bg-emerald-800 hover:bg-emerald-700 text-amber-300 font-semibold transition">
+                        <i class="fa-solid fa-repeat mr-1"></i>Chuyển ca
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+                <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400/70">Vận hành & Thu ngân</div>
+                
+                <button onclick="navigateTo('tables')" data-nav="tables" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-table-cells-large w-5 text-center"></i>
+                        Sơ đồ Bàn Bi-a
+                    </span>
+                    <span id="nav-playing-badge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-rose-500 text-white">0</span>
+                </button>
+
+                <button onclick="navigateTo('bookings')" data-nav="bookings" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-regular fa-calendar-check w-5 text-center"></i>
+                        Quản lý Đặt bàn
+                    </span>
+                    <span id="nav-booking-badge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-amber-500 text-emerald-950">0</span>
+                </button>
+
+                <button onclick="navigateTo('invoices')" data-nav="invoices" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+                    <i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i>
+                    Hóa đơn & Doanh thu
+                </button>
+
+                <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400/70">Danh mục & Hệ thống</div>
+
+                <button onclick="navigateTo('catalog-tables')" data-nav="catalog-tables" class="nav-item admin-only w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+                    <i class="fa-solid fa-sliders w-5 text-center"></i>
+                    Bàn & Loại bàn
+                </button>
+
+                <button onclick="navigateTo('services')" data-nav="services" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+                    <i class="fa-solid fa-martini-glass-citrus w-5 text-center"></i>
+                    Dịch vụ & Đồ uống
+                </button>
+
+                <button onclick="navigateTo('customers')" data-nav="customers" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+                    <i class="fa-solid fa-users w-5 text-center"></i>
+                    Khách hàng thành viên
+                </button>
+
+                <button onclick="navigateTo('staff')" data-nav="staff" class="nav-item admin-only w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+                    <i class="fa-solid fa-user-shield w-5 text-center"></i>
+                    Nhân viên & Phân quyền
+                </button>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-emerald-900/80 space-y-2">
+                <button onclick="confirmResetDemoData()" class="w-full py-2 px-3 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 text-emerald-200 text-xs font-medium flex items-center justify-center gap-2 transition border border-emerald-700/50">
+                    <i class="fa-solid fa-rotate-left"></i> Khôi phục dữ liệu mẫu
+                </button>
+                <button onclick="logout()" class="w-full py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+                </button>
+                <div class="text-center pt-1 text-[10px] text-emerald-500">
+                    SV: Trương Trung Kiên - 24103200099
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 min-w-0 flex flex-col">
+            <!-- Top Bar (Desktop) -->
+            <div class="bg-white border-b border-slate-200 px-6 py-3.5 hidden lg:flex items-center justify-between sticky top-0 z-30">
+                <div>
+                    <h1 id="page-title" class="text-lg font-bold text-slate-800">Sơ đồ Bàn Bi-a & Quản lý Lượt chơi</h1>
+                    <p id="page-subtitle" class="text-xs text-slate-500">Theo dõi trạng thái bàn theo thời gian thực, gọi dịch vụ và thanh toán tự động</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2 bg-slate-100 px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-600">
+                        <i class="fa-regular fa-clock text-emerald-600"></i>
+                        <span id="live-clock">--:--:--</span>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs font-bold text-emerald-700">ĐH Kinh tế - Kỹ thuật Công nghiệp</div>
+                        <div class="text-[11px] text-slate-400">Đồ án 15 tuần • Trương Trung Kiên</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic View Container -->
+            <div class="p-4 sm:p-6 flex-1 max-w-[1600px] w-full mx-auto">
+
+                <!-- ========================================== -->
+                <!-- VIEW 1: SƠ ĐỒ BÀN BI-A (TABLES DASHBOARD)  -->
+                <!-- ========================================== -->
+                <section id="view-tables" class="view-section space-y-6">
+                    <!-- Quick Status Summary & Filter Bar -->
+                    <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <!-- Status Legend / Filter Pills -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="setTableFilter('ALL')" data-tfilter="ALL" class="tfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white shadow-xs transition">
+                                Tất cả (<span id="count-all">0</span>)
+                            </button>
+                            <button onclick="setTableFilter('TRONG')" data-tfilter="TRONG" class="tfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Trống (<span id="count-trong">0</span>)
+                            </button>
+                            <button onclick="setTableFilter('DANG_CHOI')" data-tfilter="DANG_CHOI" class="tfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Đang chơi (<span id="count-dangchoi">0</span>)
+                            </button>
+                            <button onclick="setTableFilter('DAT_TRUOC')" data-tfilter="DAT_TRUOC" class="tfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Đặt trước (<span id="count-dattruoc">0</span>)
+                            </button>
+                            <button onclick="setTableFilter('BAO_TRI')" data-tfilter="BAO_TRI" class="tfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Bảo trì (<span id="count-baotri">0</span>)
+                            </button>
+                        </div>
+
+                        <!-- Type Filter & Quick Booking -->
+                        <div class="flex items-center gap-2.5">
+                            <select id="table-type-filter" onchange="renderTablesGrid()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="ALL">Tất cả loại bàn</option>
+                            </select>
+                            <button onclick="navigateTo('bookings')" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold rounded-xl text-xs shadow-xs transition flex items-center gap-1.5 shrink-0">
+                                <i class="fa-solid fa-plus"></i> Đặt bàn mới
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Billiard Tables Grid Grouped by Table Type -->
+                    <div id="tables-container" class="space-y-8"></div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- VIEW 2: QUẢN LÝ ĐẶT BÀN (BOOKINGS)         -->
+                <!-- ========================================== -->
+                <section id="view-bookings" class="view-section hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Form Tạo Lịch Đặt Bàn -->
+                        <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80 h-fit">
+                            <div class="flex items-center gap-2.5 mb-5 pb-3 border-b border-slate-100">
+                                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-calendar-plus"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-base">Tạo lịch đặt bàn mới</h3>
+                                    <p class="text-xs text-slate-500">Hệ thống tự động kiểm tra tránh trùng lịch</p>
+                                </div>
+                            </div>
+
+                            <form id="booking-form" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tên khách hàng *</label>
+                                    <input type="text" id="bk-name" required placeholder="VD: Lê Hoàng Nam"
+                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Số điện thoại *</label>
+                                    <input type="tel" id="bk-phone" required placeholder="VD: 0987654321"
+                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Chọn bàn bi-a *</label>
+                                    <select id="bk-table" required
+                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Thời gian đến dự kiến *</label>
+                                    <input type="datetime-local" id="bk-time" required
+                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú thêm</label>
+                                    <input type="text" id="bk-note" placeholder="VD: Chuẩn bị gậy Carbon, bàn gần cửa sổ..."
+                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                                </div>
+                                <button type="submit"
+                                    class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-check-circle"></i> Lưu lịch đặt bàn
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Danh sách lịch đặt bàn -->
+                        <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-3 border-b border-slate-100">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-base">Danh sách lịch đặt bàn</h3>
+                                    <p class="text-xs text-slate-500">Xác nhận nhận bàn để mở tính giờ ngay lập tức</p>
+                                </div>
+                                <select id="bk-status-filter" onchange="renderBookings()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
+                                    <option value="ALL">Tất cả trạng thái</option>
+                                    <option value="CHO_NHAN" selected>Đang chờ nhận bàn</option>
+                                    <option value="DA_NHAN">Đã nhận bàn</option>
+                                    <option value="DA_HUY">Đã hủy</option>
+                                </select>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50/80">
+                                            <th class="py-3 px-3 rounded-tl-xl">Mã đặt</th>
+                                            <th class="py-3 px-3">Khách hàng</th>
+                                            <th class="py-3 px-3">Bàn đặt</th>
+                                            <th class="py-3 px-3">Thời gian</th>
+                                            <th class="py-3 px-3">Trạng thái</th>
+                                            <th class="py-3 px-3 text-right rounded-tr-xl">Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="bookings-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- VIEW 3: HÓA ĐƠN & BÁO CÁO DOANH THU        -->
+                <!-- ========================================== -->
+                <section id="view-invoices" class="view-section hidden space-y-6">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200/80 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-sack-dollar"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">Tổng doanh thu</p>
+                                <h4 id="kpi-total-revenue" class="text-xl font-extrabold text-slate-800 mt-0.5">0 đ</h4>
+                                <span class="text-[11px] text-emerald-600 font-medium">Đã thanh toán thành công</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200/80 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-receipt"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">Tổng số lượt chơi</p>
+                                <h4 id="kpi-total-sessions" class="text-xl font-extrabold text-slate-800 mt-0.5">0 lượt</h4>
+                                <span class="text-[11px] text-sky-600 font-medium">Hóa đơn đã hoàn tất</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200/80 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-circle-play"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">Bàn đang hoạt động</p>
+                                <h4 id="kpi-active-tables" class="text-xl font-extrabold text-slate-800 mt-0.5">0 / 0</h4>
+                                <span class="text-[11px] text-rose-600 font-medium">Công suất phục vụ hiện tại</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200/80 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-mug-hot"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">Doanh thu dịch vụ</p>
+                                <h4 id="kpi-service-revenue" class="text-xl font-extrabold text-slate-800 mt-0.5">0 đ</h4>
+                                <span class="text-[11px] text-amber-600 font-medium">Đồ uống, thức ăn & phụ phí</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-base">Biểu đồ Doanh thu 7 ngày gần nhất</h3>
+                                    <p class="text-xs text-slate-500">Thống kê tổng hợp tiền giờ chơi và dịch vụ (VNĐ)</p>
+                                </div>
+                            </div>
+                            <div class="h-64 w-full">
+                                <canvas id="revenueBarChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
+                            <div class="mb-4">
+                                <h3 class="font-bold text-slate-800 text-base">Cơ cấu Doanh thu</h3>
+                                <p class="text-xs text-slate-500">Tỷ trọng Tiền giờ chơi vs Tiền dịch vụ</p>
+                            </div>
+                            <div class="h-64 w-full flex items-center justify-center">
+                                <canvas id="revenueDoughnutChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Invoices History Table -->
+                    <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base">Lịch sử Hóa đơn thanh toán</h3>
+                                <p class="text-xs text-slate-500">Tra cứu, xem chi tiết và in lại hóa đơn cho khách hàng</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <div class="relative">
+                                    <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                    <input type="text" id="invoice-search" oninput="renderInvoices()" placeholder="Tìm mã HĐ, tên bàn, khách..."
+                                        class="pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <select id="invoice-payment-filter" onchange="renderInvoices()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
+                                    <option value="ALL">Tất cả hình thức TT</option>
+                                    <option value="Tiền mặt">Tiền mặt</option>
+                                    <option value="Chuyển khoản">Chuyển khoản</option>
+                                    <option value="Quét mã QR">Quét mã QR</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50/80">
+                                        <th class="py-3 px-3 rounded-tl-xl">Mã HĐ</th>
+                                        <th class="py-3 px-3">Bàn chơi</th>
+                                        <th class="py-3 px-3">Khách hàng</th>
+                                        <th class="py-3 px-3">Thời gian TT</th>
+                                        <th class="py-3 px-3">Tiền bàn</th>
+                                        <th class="py-3 px-3">Tiền DV</th>
+                                        <th class="py-3 px-3">Tổng cộng</th>
+                                        <th class="py-3 px-3">Thanh toán</th>
+                                        <th class="py-3 px-3 text-right rounded-tr-xl">Chi tiết</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invoices-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- VIEW 4: QUẢN LÝ BÀN & LOẠI BÀN (CRUD)      -->
+                <!-- ========================================== -->
+                <section id="view-catalog-tables" class="view-section hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Loại bàn & Đơn giá -->
+                        <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80 h-fit">
+                            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-base">Bảng giá Loại bàn</h3>
+                                    <p class="text-xs text-slate-500">Cập nhật đơn giá theo giờ chơi</p>
+                                </div>
+                            </div>
+                            <div id="table-types-list" class="space-y-3"></div>
+                        </div>
+
+                        <!-- Danh sách Bàn Bi-a -->
+                        <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-3 border-b border-slate-100">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-base">Danh mục Bàn Bi-a trong quán</h3>
+                                    <p class="text-xs text-slate-500">Thêm bàn mới, chỉnh sửa hoặc chuyển trạng thái bảo trì</p>
+                                </div>
+                                <button onclick="openTableFormModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs shadow-xs transition flex items-center gap-1.5 self-start">
+                                    <i class="fa-solid fa-plus"></i> Thêm bàn mới
+                                </button>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50/80">
+                                            <th class="py-3 px-3 rounded-tl-xl">Mã bàn</th>
+                                            <th class="py-3 px-3">Tên bàn</th>
+                                            <th class="py-3 px-3">Loại bàn</th>
+                                            <th class="py-3 px-3">Đơn giá/giờ</th>
+                                            <th class="py-3 px-3">Trạng thái</th>
+                                            <th class="py-3 px-3 text-right rounded-tr-xl">Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="catalog-tables-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- VIEW 5: QUẢN LÝ DỊCH VỤ & ĐỒ UỐNG (CRUD)   -->
+                <!-- ========================================== -->
+                <section id="view-services" class="view-section hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base">Danh mục Đồ uống, Đồ ăn & Phụ phí</h3>
+                                <p class="text-xs text-slate-500">Quản lý thực đơn phục vụ tại bàn bi-a</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <input type="text" id="service-search" oninput="renderServicesCatalog()" placeholder="Tìm tên dịch vụ..."
+                                    class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <button onclick="openServiceFormModal()" class="admin-only px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs shadow-xs transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i> Thêm dịch vụ
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50/80">
+                                        <th class="py-3 px-3 rounded-tl-xl">Mã DV</th>
+                                        <th class="py-3 px-3">Tên dịch vụ / Món</th>
+                                        <th class="py-3 px-3">Danh mục</th>
+                                        <th class="py-3 px-3">Đơn vị tính</th>
+                                        <th class="py-3 px-3">Đơn giá</th>
+                                        <th class="py-3 px-3">Trạng thái</th>
+                                        <th class="py-3 px-3 text-right rounded-tr-xl">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="services-catalog-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- VIEW 6: QUẢN LÝ KHÁCH HÀNG THÀNH VIÊN      -->
+                <!-- ========================================== -->
+                <section id="view-customers" class="view-section hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base">Danh sách Khách hàng & Tích điểm</h3>
+                                <p class="text-xs text-slate-500">Tự động cộng 1 điểm cho mỗi 10.000đ thanh toán hóa đơn</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <input type="text" id="customer-search" oninput="renderCustomers()" placeholder="Tìm tên hoặc SĐT khách..."
+                                    class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <button onclick="openCustomerFormModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs shadow-xs transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-user-plus"></i> Thêm khách hàng
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50/80">
+                                        <th class="py-3 px-3 rounded-tl-xl">Mã KH</th>
+                                        <th class="py-3 px-3">Họ và tên</th>
+                                        <th class="py-3 px-3">Số điện thoại</th>
+                                        <th class="py-3 px-3">Hạng thành viên</th>
+                                        <th class="py-3 px-3">Điểm tích lũy</th>
+                                        <th class="py-3 px-3 text-right rounded-tr-xl">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customers-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- VIEW 7: QUẢN LÝ NHÂN VIÊN & PHÂN QUYỀN     -->
+                <!-- ========================================== -->
+                <section id="view-staff" class="view-section hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base">Danh sách Nhân viên & Tài khoản hệ thống</h3>
+                                <p class="text-xs text-slate-500">Phân quyền sử dụng chức năng giữa Quản lý (Admin) và Thu ngân (Staff)</p>
+                            </div>
+                            <button onclick="openStaffFormModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs shadow-xs transition flex items-center gap-1.5 self-start">
+                                <i class="fa-solid fa-user-plus"></i> Thêm nhân viên
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50/80">
+                                        <th class="py-3 px-3 rounded-tl-xl">Mã NV</th>
+                                        <th class="py-3 px-3">Họ tên nhân viên</th>
+                                        <th class="py-3 px-3">Số điện thoại</th>
+                                        <th class="py-3 px-3">Chức vụ</th>
+                                        <th class="py-3 px-3">Tên đăng nhập</th>
+                                        <th class="py-3 px-3">Quyền hạn</th>
+                                        <th class="py-3 px-3 text-right rounded-tr-xl">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staff-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODALS HỆ THỐNG (INTERACTIVE MODALS)       -->
+    <!-- ========================================== -->
+
+    <!-- 1. Modal Bắt đầu lượt chơi (Mở bàn) -->
+    <div id="modal-start-session" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden animate-fade-in">
+            <div class="bg-emerald-700 px-6 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-play-circle text-xl text-amber-300"></i>
+                    <h3 class="font-bold text-base" id="start-modal-title">Mở bàn chơi mới</h3>
+                </div>
+                <button onclick="closeModal('modal-start-session')" class="text-emerald-200 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="start-session-form" class="p-6 space-y-4">
+                <input type="hidden" id="start-table-id">
+                <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-xl flex items-center justify-between text-xs">
+                    <span class="text-emerald-800 font-medium">Đơn giá áp dụng:</span>
+                    <span id="start-table-rate" class="font-bold text-emerald-700 text-sm">60.000 đ/giờ</span>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Khách hàng chơi</label>
+                    <select id="start-customer-select" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="GUEST">Khách vãng lai (Không tích điểm)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Ghi chú lượt chơi (tùy chọn)</label>
+                    <input type="text" id="start-session-note" placeholder="VD: Khách quen, mượn thêm gậy phá..."
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeModal('modal-start-session')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Hủy bỏ</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/20 flex items-center gap-1.5">
+                        <i class="fa-solid fa-stopwatch"></i> Bắt đầu tính giờ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Modal Gọi dịch vụ / Đồ uống cho bàn -->
+    <div id="modal-order-service" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-emerald-800 px-6 py-4 text-white flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="font-bold text-base" id="order-modal-title">Gọi dịch vụ & Đồ uống - Bàn 01</h3>
+                    <p class="text-xs text-emerald-200">Chọn món để cộng trực tiếp vào hóa đơn tạm tính của bàn</p>
+                </div>
+                <button onclick="closeModal('modal-order-service')" class="text-emerald-200 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-6 flex-1">
+                <!-- Danh sách món có sẵn -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Thực đơn dịch vụ</h4>
+                    <div id="order-menu-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Danh sách món đã gọi của bàn -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3 flex items-center justify-between">
+                            <span>Dịch vụ bàn đang dùng</span>
+                            <span id="order-items-count" class="bg-emerald-600 text-white px-2 py-0.5 rounded-full text-[10px]">0 món</span>
+                        </h4>
+                        <div id="order-current-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-600">Tổng tiền dịch vụ:</span>
+                        <span id="order-total-service-amount" class="text-base font-extrabold text-emerald-700">0 đ</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+                <button onclick="closeModal('modal-order-service')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs">
+                    Xong & Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Modal Chuyển bàn -->
+    <div id="modal-transfer-table" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="bg-amber-500 px-6 py-4 text-emerald-950 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-right-left text-lg"></i>
+                    <h3 class="font-bold text-base" id="transfer-modal-title">Chuyển bàn chơi</h3>
+                </div>
+                <button onclick="closeModal('modal-transfer-table')" class="text-emerald-950/70 hover:text-emerald-950">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="transfer-table-form" class="p-6 space-y-4">
+                <input type="hidden" id="transfer-from-id">
+                <p class="text-xs text-slate-600 bg-amber-50 border border-amber-200 p-3 rounded-xl">
+                    Toàn bộ thời gian đã chơi và danh sách đồ uống đã gọi sẽ được giữ nguyên sang bàn mới. Đơn giá giờ tiếp theo tính theo bàn mới.
+                </p>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Chọn bàn trống muốn chuyển đến *</label>
+                    <select id="transfer-to-select" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </select>
+                </div>
+                <div class="pt-2 flex justify-end gap-2.5">
+                    <button type="button" onclick="closeModal('modal-transfer-table')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Hủy</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-bold shadow-xs">
+                        Xác nhận chuyển bàn
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Modal Thanh toán & Xuất Hóa đơn -->
+    <div id="modal-checkout" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="bg-emerald-900 px-6 py-4 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-file-invoice-dollar text-amber-300 text-lg"></i>
+                    <h3 class="font-bold text-base">Thanh toán & Kết thúc lượt chơi</h3>
+                </div>
+                <button onclick="closeModal('modal-checkout')" class="text-emerald-200 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4 flex-1">
+                <input type="hidden" id="checkout-table-id">
+                <!-- Thông tin lượt chơi -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Bàn chơi:</span>
+                        <span id="co-table-name" class="font-bold text-slate-800">Bàn 01</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Khách hàng:</span>
+                        <span id="co-customer-name" class="font-semibold text-emerald-700">Khách vãng lai</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Giờ bắt đầu - Kết thúc:</span>
+                        <span id="co-time-range" class="font-medium text-slate-700">--:-- - --:--</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Tổng thời gian chơi:</span>
+                        <span id="co-duration" class="font-bold text-rose-600">0 phút</span>
+                    </div>
+                </div>
+
+                <!-- Chi tiết tiền giờ & Dịch vụ -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="bg-slate-100 px-4 py-2 text-[11px] font-bold uppercase text-slate-600">Chi tiết thanh toán</div>
+                    <div class="p-4 space-y-2.5 text-xs">
+                        <div class="flex justify-between items-center pb-2 border-b border-dashed border-slate-200">
+                            <div>
+                                <div class="font-semibold text-slate-800">Tiền giờ chơi bi-a</div>
+                                <div id="co-rate-detail" class="text-[11px] text-slate-500">60.000đ/giờ</div>
+                            </div>
+                            <span id="co-table-fee" class="font-bold text-slate-800 text-sm">0 đ</span>
+                        </div>
+                        <div id="co-services-breakdown" class="space-y-1.5"></div>
+                        <div class="pt-2.5 border-t border-slate-200 flex justify-between items-center">
+                            <span class="font-bold text-sm text-slate-800">TỔNG THANH TOÁN</span>
+                            <span id="co-grand-total" class="text-xl font-extrabold text-emerald-700">0 đ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phương thức thanh toán -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-2">Chọn hình thức thanh toán</label>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="payment-method" value="Tiền mặt" checked class="peer sr-only">
+                            <div class="p-2.5 rounded-xl border border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center transition">
+                                <i class="fa-solid fa-money-bill-wave text-emerald-600 block mb-1"></i>
+                                <span class="text-xs font-semibold text-slate-700">Tiền mặt</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="payment-method" value="Chuyển khoản" class="peer sr-only">
+                            <div class="p-2.5 rounded-xl border border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center transition">
+                                <i class="fa-solid fa-building-columns text-sky-600 block mb-1"></i>
+                                <span class="text-xs font-semibold text-slate-700">Chuyển khoản</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="payment-method" value="Quét mã QR" class="peer sr-only">
+                            <div class="p-2.5 rounded-xl border border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center transition">
+                                <i class="fa-solid fa-qrcode text-amber-600 block mb-1"></i>
+                                <span class="text-xs font-semibold text-slate-700">Quét mã QR</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5 shrink-0">
+                <button type="button" onclick="closeModal('modal-checkout')" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">Đóng</button>
+                <button type="button" onclick="confirmCheckout()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-lg shadow-emerald-600/25 flex items-center gap-2">
+                    <i class="fa-solid fa-check-double"></i> Hoàn tất & Xuất hóa đơn
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Modal Xem & In Hóa đơn Chi tiết -->
+    <div id="modal-invoice-detail" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between no-print">
+                <span class="text-xs font-bold uppercase tracking-wider">Phiếu Hóa Đơn Thanh Toán</span>
+                <button onclick="closeModal('modal-invoice-detail')" class="text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div id="printable-invoice" class="p-6 overflow-y-auto text-slate-800 text-xs space-y-4">
+                <div class="text-center border-b border-dashed border-slate-300 pb-4">
+                    <div class="text-2xl mb-1">🎱</div>
+                    <h2 class="font-extrabold text-base tracking-tight uppercase">UNETI BILLIARDS CLUB</h2>
+                    <p class="text-[11px] text-slate-500">ĐC: 456 Minh Khai, Hai Bà Trưng, Hà Nội</p>
+                    <p class="text-[11px] text-slate-500">Hotline: 0988.241.032</p>
+                    <div class="mt-2 inline-block px-3 py-0.5 bg-slate-100 rounded-full font-bold text-[11px]" id="inv-detail-id">HĐ #HD001</div>
+                </div>
+
+                <div class="space-y-1 text-[11px]">
+                    <div class="flex justify-between"><span class="text-slate-500">Bàn sử dụng:</span><span class="font-bold" id="inv-detail-table">Bàn 01</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Khách hàng:</span><span class="font-semibold" id="inv-detail-customer">Khách vãng lai</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Thu ngân lập:</span><span id="inv-detail-staff">Trương Trung Kiên</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Thời gian chơi:</span><span id="inv-detail-time">14:00 - 15:30</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Hình thức TT:</span><span class="font-semibold" id="inv-detail-method">Tiền mặt</span></div>
+                </div>
+
+                <div class="border-t border-b border-dashed border-slate-300 py-3">
+                    <table class="w-full text-[11px]">
+                        <thead>
+                            <tr class="text-slate-500 border-b border-slate-200">
+                                <th class="text-left pb-1.5">Nội dung</th>
+                                <th class="text-center pb-1.5">SL</th>
+                                <th class="text-right pb-1.5">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inv-detail-items" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+
+                <div class="flex justify-between items-center text-sm font-extrabold">
+                    <span>TỔNG CỘNG:</span>
+                    <span id="inv-detail-total" class="text-base text-emerald-700">0 đ</span>
+                </div>
+
+                <div class="text-center text-[11px] text-slate-400 pt-2">
+                    <p>Cảm ơn quý khách và hẹn gặp lại!</p>
+                    <p class="mt-0.5 italic">Hệ thống phát triển bởi Trương Trung Kiên - UNETI</p>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5 no-print">
+                <button onclick="closeModal('modal-invoice-detail')" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold">Đóng</button>
+                <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-print"></i> In hóa đơn
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Generic Form Modal (Thêm/Sửa Bàn, Dịch vụ, Khách hàng, Nhân viên) -->
+    <div id="modal-crud" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="bg-emerald-800 px-6 py-4 text-white flex items-center justify-between">
+                <h3 class="font-bold text-base" id="crud-modal-title">Thêm mới</h3>
+                <button onclick="closeModal('modal-crud')" class="text-emerald-200 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="crud-form" class="p-6 space-y-4">
+                <div id="crud-fields" class="space-y-3.5"></div>
+                <div class="pt-3 flex justify-end gap-2.5">
+                    <button type="button" onclick="closeModal('modal-crud')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Hủy bỏ</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs">Lưu thông tin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIC & DATA ENGINE             -->
+    <!-- ========================================== -->
+    <script>
+        // ==========================================
+        // 1. KHỞI TẠO DỮ LIỆU MẪU & LOCALSTORAGE
+        // ==========================================
+        const STORAGE_KEY = 'UNETI_BILLIARDS_DB_V1';
+
+        function getInitialSeedData() {
+            const now = Date.now();
+            return {
+                tableTypes: [
+                    { id: 'LB01', name: 'Pool Lỗ (9-Ball / 8-Ball)', hourlyRate: 60000, desc: 'Bàn chuẩn thi đấu Aplus / Rasson' },
+                    { id: 'LB02', name: 'Carom / Phăng (3 Băng)', hourlyRate: 75000, desc: 'Bàn sưởi đá Hàn Quốc cao cấp' },
+                    { id: 'LB03', name: 'Snooker VIP', hourlyRate: 90000, desc: 'Phòng riêng máy lạnh, chuẩn 12 feet' }
+                ],
+                tables: [
+                    { id: 'B01', name: 'Bàn Pool 01', typeId: 'LB01', status: 'DANG_CHOI' },
+                    { id: 'B02', name: 'Bàn Pool 02', typeId: 'LB01', status: 'TRONG' },
+                    { id: 'B03', name: 'Bàn Pool 03', typeId: 'LB01', status: 'DANG_CHOI' },
+                    { id: 'B04', name: 'Bàn Pool 04', typeId: 'LB01', status: 'DAT_TRUOC' },
+                    { id: 'B05', name: 'Bàn Pool 05', typeId: 'LB01', status: 'TRONG' },
+                    { id: 'B06', name: 'Bàn Pool 06', typeId: 'LB01', status: 'BAO_TRI' },
+                    { id: 'B07', name: 'Bàn Carom 01', typeId: 'LB02', status: 'DANG_CHOI' },
+                    { id: 'B08', name: 'Bàn Carom 02', typeId: 'LB02', status: 'TRONG' },
+                    { id: 'B09', name: 'Bàn Carom 03', typeId: 'LB02', status: 'TRONG' },
+                    { id: 'B10', name: 'Bàn Snooker VIP 01', typeId: 'LB03', status: 'TRONG' },
+                    { id: 'B11', name: 'Bàn Snooker VIP 02', typeId: 'LB03', status: 'DAT_TRUOC' }
+                ],
+                activeSessions: {
+                    'B01': {
+                        sessionId: 'LC101',
+                        tableId: 'B01',
+                        customerId: 'KH01',
+                        startTime: now - (68 * 60 * 1000), // Đã chơi 1 tiếng 8 phút
+                        note: 'Khách VIP thân thiết',
+                        services: [
+                            { serviceId: 'DV01', qty: 2, price: 15000 },
+                            { serviceId: 'DV04', qty: 1, price: 25000 }
+                        ]
+                    },
+                    'B03': {
+                        sessionId: 'LC102',
+                        tableId: 'B03',
+                        customerId: 'GUEST',
+                        startTime: now - (34 * 60 * 1000), // Đã chơi 34 phút
+                        note: '',
+                        services: [
+                            { serviceId: 'DV02', qty: 3, price: 20000 }
+                        ]
+                    },
+                    'B07': {
+                        sessionId: 'LC103',
+                        tableId: 'B07',
+                        customerId: 'KH02',
+                        startTime: now - (112 * 60 * 1000), // Đã chơi 1 tiếng 52 phút
+                        note: 'Giao lưu CLB',
+                        services: [
+                            { serviceId: 'DV03', qty: 4, price: 25000 },
+                            { serviceId: 'DV05', qty: 2, price: 30000 }
+                        ]
+                    }
+                },
+                services: [
+                    { id: 'DV01', name: 'Nước ngọt Coca / Pepsi', category: 'Đồ uống', unit: 'Lon', price: 15000, active: true },
+                    { id: 'DV02', name: 'Bò húc (RedBull)', category: 'Đồ uống', unit: 'Lon', price: 20000, active: true },
+                    { id: 'DV03', name: 'Bia Heineken / Tiger', category: 'Đồ uống', unit: 'Lon', price: 25000, active: true },
+                    { id: 'DV04', name: 'Nước suối Aquafina', category: 'Đồ uống', unit: 'Chai', price: 10000, active: true },
+                    { id: 'DV05', name: 'Mì tôm trứng xúc xích', category: 'Đồ ăn nhẹ', unit: 'Tô', price: 30000, active: true },
+                    { id: 'DV06', name: 'Khô gà lá chanh / Hướng dương', category: 'Đồ ăn nhẹ', unit: 'Đĩa', price: 25000, active: true },
+                    { id: 'DV07', name: 'Thuê gậy Carbon cao cấp', category: 'Phụ phí', unit: 'Lượt', price: 40000, active: true },
+                    { id: 'DV08', name: 'Găng tay & Lơ bôi đầu cơ', category: 'Phụ phí', unit: 'Bộ', price: 15000, active: false }
+                ],
+                customers: [
+                    { id: 'KH01', name: 'Phạm Đức Mạnh', phone: '0912345678', points: 245 },
+                    { id: 'KH02', name: 'Trần Quốc Bảo', phone: '0987112233', points: 130 },
+                    { id: 'KH03', name: 'Nguyễn Văn Hùng', phone: '0905667788', points: 65 },
+                    { id: 'KH04', name: 'Lê Thị Thu Hà', phone: '0978998877', points: 20 }
+                ],
+                bookings: [
+                    {
+                        id: 'DB01',
+                        customerName: 'Đỗ Minh Quân',
+                        phone: '0966123456',
+                        tableId: 'B04',
+                        bookingTime: new Date(now + 45 * 60 * 1000).toISOString().slice(0, 16),
+                        note: 'Đặt chơi 2 tiếng buổi chiều',
+                        status: 'CHO_NHAN'
+                    },
+                    {
+                        id: 'DB02',
+                        customerName: 'Hoàng Gia Bách',
+                        phone: '0944556677',
+                        tableId: 'B11',
+                        bookingTime: new Date(now + 90 * 60 * 1000).toISOString().slice(0, 16),
+                        note: 'Phòng Snooker VIP',
+                        status: 'CHO_NHAN'
+                    }
+                ],
+                staff: [
+                    { id: 'NV01', name: 'Trương Trung Kiên', phone: '0988241032', position: 'Chủ quán / Quản lý', username: 'admin', password: '123', role: 'ADMIN' },
+                    { id: 'NV02', name: 'Nguyễn Minh Anh', phone: '0911223344', position: 'Thu ngân ca sáng', username: 'staff', password: '123', role: 'STAFF' },
+                    { id: 'NV03', name: 'Lê Văn Tùng', phone: '0933445566', position: 'Nhân viên phục vụ', username: 'tunglv', password: '123', role: 'STAFF' }
+                ],
+                invoices: [
+                    {
+                        id: 'HD261201',
+                        tableName: 'Bàn Pool 02',
+                        customerName: 'Phạm Đức Mạnh',
+                        staffName: 'Trương Trung Kiên',
+                        startTime: now - 86400000 * 2,
+                        endTime: now - 86400000 * 2 + 7200000,
+                        durationMinutes: 120,
+                        hourlyRate: 60000,
+                        tableFee: 120000,
+                        serviceFee: 50000,
+                        totalAmount: 170000,
+                        paymentMethod: 'Chuyển khoản',
+                        items: [
+                            { name: 'Nước ngọt Coca / Pepsi', qty: 2, price: 15000, total: 30000 },
+                            { name: 'Bò húc (RedBull)', qty: 1, price: 20000, total: 20000 }
+                        ]
+                    },
+                    {
+                        id: 'HD261202',
+                        tableName: 'Bàn Carom 02',
+                        customerName: 'Trần Quốc Bảo',
+                        staffName: 'Nguyễn Minh Anh',
+                        startTime: now - 86400000 * 1,
+                        endTime: now - 86400000 * 1 + 5400000,
+                        durationMinutes: 90,
+                        hourlyRate: 75000,
+                        tableFee: 112500,
+                        serviceFee: 75000,
+                        totalAmount: 187500,
+                        paymentMethod: 'Quét mã QR',
+                        items: [
+                            { name: 'Bia Heineken / Tiger', qty: 3, price: 25000, total: 75000 }
+                        ]
+                    },
+                    {
+                        id: 'HD261203',
+                        tableName: 'Bàn Snooker VIP 01',
+                        customerName: 'Khách vãng lai',
+                        staffName: 'Trương Trung Kiên',
+                        startTime: now - 14400000,
+                        endTime: now - 7200000,
+                        durationMinutes: 120,
+                        hourlyRate: 90000,
+                        tableFee: 180000,
+                        serviceFee: 60000,
+                        totalAmount: 240000,
+                        paymentMethod: 'Tiền mặt',
+                        items: [
+                            { name: 'Mì tôm trứng xúc xích', qty: 2, price: 30000, total: 60000 }
+                        ]
+                    }
+                ]
+            };
+        }
+
+        let db = loadDatabase();
+        let currentUser = null;
+        let currentTableFilter = 'ALL';
+        let currentOrderTableId = null;
+        let barChartInstance = null;
+        let doughnutChartInstance = null;
+
+        function loadDatabase() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    return JSON.parse(raw);
+                }
+            } catch (e) {
+                console.error('Lỗi đọc LocalStorage:', e);
+            }
+            const seed = getInitialSeedData();
+            saveDatabase(seed);
+            return seed;
+        }
+
+        function saveDatabase(data = db) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {
+                console.error('Lỗi lưu LocalStorage:', e);
+            }
+        }
+
+        // ==========================================
+        // 2. TIỆN ÍCH ĐỊNH DẠNG & THÔNG BÁO (UTILS)
+        // ==========================================
+        function formatCurrency(amount) {
+            return Math.round(amount).toLocaleString('vi-VN') + ' đ';
+        }
+
+        function formatDuration(ms) {
+            const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+            const hrs = Math.floor(totalSeconds / 3600);
+            const mins = Math.floor((totalSeconds % 3600) / 60);
+            const secs = totalSeconds % 60;
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+        }
+
+        function formatTimeShort(ts) {
+            const d = new Date(ts);
+            return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function formatDateTime(ts) {
+            const d = new Date(ts);
+            return d.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        function calculateTableFee(startTime, hourlyRate, endTime = Date.now()) {
+            const elapsedMinutes = Math.max(1, Math.ceil((endTime - startTime) / 60000));
+            const rawFee = (elapsedMinutes / 60) * hourlyRate;
+            // Làm tròn đến hàng nghìn gần nhất cho thực tế thu ngân
+            return {
+                minutes: elapsedMinutes,
+                fee: Math.round(rawFee / 1000) * 1000
+            };
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-900 text-white border-emerald-500',
+                warning: 'bg-amber-500 text-emerald-950 border-amber-300',
+                error: 'bg-rose-600 text-white border-rose-400',
+                info: 'bg-slate-800 text-white border-slate-600'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                warning: 'fa-triangle-exclamation text-emerald-950',
+                error: 'fa-circle-xmark text-white',
+                info: 'fa-circle-info text-sky-400'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border-l-4 text-xs font-semibold transition-all duration-300 ${colors[type]}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-base"></i><span class="flex-1">${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        // ==========================================
+        // 3. ĐĂNG NHẬP & PHÂN QUYỀN (ROLE-BASED UI)
+        // ==========================================
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim().toLowerCase();
+            const user = db.staff.find(s => s.username.toLowerCase() === username);
+            if (user) {
+                loginSuccess(user);
+            } else {
+                showToast('Tài khoản không tồn tại! Vui lòng dùng admin hoặc staff.', 'error');
+            }
+        });
+
+        function quickLogin(roleKey) {
+            const user = roleKey === 'admin'
+                ? db.staff.find(s => s.role === 'ADMIN') || db.staff[0]
+                : db.staff.find(s => s.role === 'STAFF') || db.staff[1];
+            loginSuccess(user);
+        }
+
+        function loginSuccess(user) {
+            currentUser = user;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+
+            updateUserUI();
+            populateFilters();
+            navigateTo('tables');
+            showToast(`Xin chào ${user.name} (${user.role === 'ADMIN' ? 'Quản lý' : 'Thu ngân'})!`);
+        }
+
+        function switchRoleQuickly() {
+            if (!currentUser) return;
+            const nextRole = currentUser.role === 'ADMIN' ? 'STAFF' : 'ADMIN';
+            const nextUser = db.staff.find(s => s.role === nextRole);
+            if (nextUser) {
+                currentUser = nextUser;
+                updateUserUI();
+                navigateTo('tables');
+                showToast(`Đã chuyển sang ca làm việc: ${nextUser.name} (${nextRole})`, 'info');
+            }
+        }
+
+        function updateUserUI() {
+            const isAdmin = currentUser.role === 'ADMIN';
+            const initials = currentUser.name.split(' ').slice(-2).map(w => w[0]).join('').toUpperCase();
+
+            document.getElementById('user-avatar').textContent = initials;
+            document.getElementById('sidebar-user-name').textContent = currentUser.name;
+            document.getElementById('sidebar-user-role').textContent = isAdmin ? 'Quản lý (Admin)' : 'Thu ngân (Staff)';
+            document.getElementById('mobile-user-badge').textContent = `${currentUser.name} (${isAdmin ? 'Admin' : 'Staff'})`;
+
+            // Ẩn/hiện các menu chỉ dành cho Quản lý
+            document.querySelectorAll('.admin-only').forEach(el => {
+                if (isAdmin) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        // ==========================================
+        // 4. ĐIỀU HƯỚNG CÁC PHÂN HỆ (NAVIGATION)
+        // ==========================================
+        const pageMeta = {
+            'tables': { title: 'Sơ đồ Bàn Bi-a & Quản lý Lượt chơi', sub: 'Theo dõi trạng thái bàn theo thời gian thực, gọi dịch vụ và thanh toán tự động' },
+            'bookings': { title: 'Quản lý Đặt bàn (Booking)', sub: 'Tạo lịch đặt trước, kiểm tra trùng lịch và xác nhận khách nhận bàn' },
+            'invoices': { title: 'Hóa đơn & Báo cáo Doanh thu', sub: 'Thống kê hiệu suất kinh doanh, biểu đồ doanh thu và lịch sử hóa đơn' },
+            'catalog-tables': { title: 'Quản lý Bàn & Đơn giá Loại bàn', sub: 'Cấu hình danh sách bàn bi-a và đơn giá tính tiền theo giờ' },
+            'services': { title: 'Quản lý Dịch vụ & Đồ uống', sub: 'Cập nhật thực đơn đồ uống, đồ ăn nhẹ và phụ phí đi kèm' },
+            'customers': { title: 'Quản lý Khách hàng Thành viên', sub: 'Theo dõi thông tin khách hàng và tự động tích lũy điểm thưởng' },
+            'staff': { title: 'Quản lý Nhân viên & Phân quyền', sub: 'Quản lý nhân sự và phân quyền truy cập hệ thống' }
+        };
+
+        function navigateTo(viewId) {
+            // Kiểm tra quyền Admin
+            if ((viewId === 'catalog-tables' || viewId === 'staff') && currentUser?.role !== 'ADMIN') {
+                showToast('Chức năng này chỉ dành cho tài khoản Quản lý (Admin)!', 'warning');
+                return;
+            }
+
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+
+            // Update active nav styling
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                if (btn.dataset.nav === viewId) {
+                    btn.classList.add('bg-emerald-600', 'text-white', 'shadow-md');
+                    btn.classList.remove('text-emerald-200', 'hover:bg-emerald-900/70');
+                } else {
+                    btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-md');
+                    btn.classList.add('text-emerald-200', 'hover:bg-emerald-900/70');
+                }
+            });
+
+            // Update page header
+            if (pageMeta[viewId]) {
+                document.getElementById('page-title').textContent = pageMeta[viewId].title;
+                document.getElementById('page-subtitle').textContent = pageMeta[viewId].sub;
+            }
+
+            // Close mobile sidebar if open
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('sidebar-backdrop').classList.add('hidden');
+            }
+
+            // Render data for specific view
+            if (viewId === 'tables') renderTablesGrid();
+            if (viewId === 'bookings') { populateBookingSelects(); renderBookings(); }
+            if (viewId === 'invoices') { renderDashboardKPIs(); renderCharts(); renderInvoices(); }
+            if (viewId === 'catalog-tables') renderCatalogTables();
+            if (viewId === 'services') renderServicesCatalog();
+            if (viewId === 'customers') renderCustomers();
+            if (viewId === 'staff') renderStaff();
+        }
+
+        // ==========================================
+        // 5. SƠ ĐỒ BÀN BI-A & REAL-TIME TIMER
+        // ==========================================
+        function populateFilters() {
+            const typeFilter = document.getElementById('table-type-filter');
+            typeFilter.innerHTML = '<option value="ALL">Tất cả loại bàn</option>' +
+                db.tableTypes.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+        }
+
+        function setTableFilter(status) {
+            currentTableFilter = status;
+            document.querySelectorAll('.tfilter-btn').forEach(btn => {
+                if (btn.dataset.tfilter === status) {
+                    btn.classList.add('bg-emerald-600', 'text-white', 'shadow-xs');
+                    btn.classList.remove('bg-slate-100', 'text-slate-600');
+                } else {
+                    btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-xs');
+                    btn.classList.add('bg-slate-100', 'text-slate-600');
+                }
+            });
+            renderTablesGrid();
+        }
+
+        function updateBadgesAndCounts() {
+            const total = db.tables.length;
+            const trong = db.tables.filter(t => t.status === 'TRONG').length;
+            const dangchoi = db.tables.filter(t => t.status === 'DANG_CHOI').length;
+            const dattruoc = db.tables.filter(t => t.status === 'DAT_TRUOC').length;
+            const baotri = db.tables.filter(t => t.status === 'BAO_TRI').length;
+
+            document.getElementById('count-all').textContent = total;
+            document.getElementById('count-trong').textContent = trong;
+            document.getElementById('count-dangchoi').textContent = dangchoi;
+            document.getElementById('count-dattruoc').textContent = dattruoc;
+            document.getElementById('count-baotri').textContent = baotri;
+
+            document.getElementById('nav-playing-badge').textContent = dangchoi;
+            const pendingBookings = db.bookings.filter(b => b.status === 'CHO_NHAN').length;
+            document.getElementById('nav-booking-badge').textContent = pendingBookings;
+        }
+
+        function renderTablesGrid() {
+            updateBadgesAndCounts();
+            const container = document.getElementById('tables-container');
+            const selectedType = document.getElementById('table-type-filter').value;
+
+            const filteredTypes = selectedType === 'ALL'
+                ? db.tableTypes
+                : db.tableTypes.filter(t => t.id === selectedType);
+
+            let html = '';
+
+            filteredTypes.forEach(type => {
+                const tablesInType = db.tables.filter(t => {
+                    const matchType = t.typeId === type.id;
+                    const matchStatus = currentTableFilter === 'ALL' || t.status === currentTableFilter;
+                    return matchType && matchStatus;
+                });
+
+                if (tablesInType.length === 0) return;
+
+                html += `
+                <div>
+                    <div class="flex items-center justify-between mb-3.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3 h-6 rounded-md bg-emerald-600 inline-block"></span>
+                            <h3 class="font-bold text-slate-800 text-base">${type.name}</h3>
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                                ${formatCurrency(type.hourlyRate)}/giờ
+                            </span>
+                        </div>
+                        <span class="text-xs text-slate-400 hidden sm:inline">${type.desc}</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                        ${tablesInType.map(table => renderSingleTableCard(table, type)).join('')}
+                    </div>
+                </div>`;
+            });
+
+            container.innerHTML = html || `
+                <div class="bg-white rounded-2xl p-12 text-center border border-slate-200">
+                    <div class="text-4xl mb-2">🎱</div>
+                    <p class="text-slate-500 font-medium text-sm">Không có bàn bi-a nào phù hợp với bộ lọc hiện tại.</p>
+                </div>`;
+        }
+
+        function renderSingleTableCard(table, type) {
+            const session = db.activeSessions[table.id];
+            const booking = db.bookings.find(b => b.tableId === table.id && b.status === 'CHO_NHAN');
+
+            // 1. TRẠNG THÁI: ĐANG CHƠI
+            if (table.status === 'DANG_CHOI' && session) {
+                const customer = db.customers.find(c => c.id === session.customerId);
+                const customerName = customer ? customer.name : 'Khách vãng lai';
+                const { fee: tableFee } = calculateTableFee(session.startTime, type.hourlyRate);
+                const serviceFee = session.services.reduce((sum, item) => sum + item.qty * item.price, 0);
+                const totalTemp = tableFee + serviceFee;
+
+                return `
+                <div class="bg-white rounded-2xl border-2 border-rose-500 shadow-md overflow-hidden flex flex-col justify-between transition hover:shadow-lg">
+                    <div>
+                        <!-- Card Header -->
+                        <div class="bg-gradient-to-r from-rose-600 to-rose-500 px-4 py-3 text-white flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="relative flex h-2.5 w-2.5">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-300"></span>
+                                </span>
+                                <h4 class="font-extrabold text-sm tracking-tight">${table.name}</h4>
+                            </div>
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-white/20">Đang chơi</span>
+                        </div>
+
+                        <!-- Live Timer & Fee -->
+                        <div class="p-4 space-y-3">
+                            <div class="bg-rose-50/80 border border-rose-100 rounded-xl p-3 text-center">
+                                <div class="text-[11px] font-medium text-rose-600 uppercase">Thời gian đã chơi</div>
+                                <div id="timer-${table.id}" class="text-2xl font-black text-rose-700 tracking-wider font-mono mt-0.5">
+                                    ${formatDuration(Date.now() - session.startTime)}
+                                </div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Bắt đầu lúc: <strong>${formatTimeShort(session.startTime)}</strong></div>
+                            </div>
+
+                            <div class="space-y-1.5 text-xs">
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500"><i class="fa-regular fa-user mr-1"></i>Khách:</span>
+                                    <span class="font-semibold text-slate-800 truncate max-w-[140px]">${customerName}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">Tiền giờ tạm tính:</span>
+                                    <span id="tablefee-${table.id}" class="font-semibold text-slate-700">${formatCurrency(tableFee)}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500">Dịch vụ (${session.services.reduce((s, i) => s + i.qty, 0)} món):</span>
+                                    <span class="font-semibold text-amber-600">${formatCurrency(serviceFee)}</span>
+                                </div>
+                                <div class="pt-1.5 border-t border-slate-100 flex justify-between items-center">
+                                    <span class="font-bold text-slate-700">Tạm tính:</span>
+                                    <span id="totalfee-${table.id}" class="text-sm font-extrabold text-rose-600">${formatCurrency(totalTemp)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="p-3 bg-slate-50 border-t border-slate-100 grid grid-cols-3 gap-1.5">
+                        <button onclick="openOrderServiceModal('${table.id}')" class="py-2 px-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[11px] transition flex flex-col items-center justify-center gap-0.5">
+                            <i class="fa-solid fa-martini-glass-citrus"></i>
+                            <span>Dịch vụ</span>
+                        </button>
+                        <button onclick="openTransferModal('${table.id}')" class="py-2 px-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px] transition flex flex-col items-center justify-center gap-0.5">
+                            <i class="fa-solid fa-right-left"></i>
+                            <span>Chuyển bàn</span>
+                        </button>
+                        <button onclick="openCheckoutModal('${table.id}')" class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-xs transition flex flex-col items-center justify-center gap-0.5">
+                            <i class="fa-solid fa-cash-register"></i>
+                            <span>Thanh toán</span>
+                        </button>
+                    </div>
+                </div>`;
+            }
+
+            // 2. TRẠNG THÁI: ĐẶT TRƯỚC
+            if (table.status === 'DAT_TRUOC') {
+                return `
+                <div class="bg-white rounded-2xl border-2 border-amber-400 shadow-xs overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="bg-amber-400 px-4 py-3 text-emerald-950 flex items-center justify-between">
+                            <h4 class="font-extrabold text-sm">${table.name}</h4>
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-950/15">Đặt trước</span>
+                        </div>
+                        <div class="p-4 space-y-2.5 text-xs">
+                            <div class="flex items-center gap-2 text-amber-700 font-semibold bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+                                <i class="fa-regular fa-clock text-base"></i>
+                                <div>
+                                    <div>Khách: ${booking ? booking.customerName : 'Khách đặt trước'}</div>
+                                    <div class="text-[11px] font-normal text-amber-600">${booking ? formatDateTime(booking.bookingTime) : 'Sắp đến'}</div>
+                                </div>
+                            </div>
+                            <p class="text-slate-500 text-[11px]">SĐT: <strong>${booking ? booking.phone : '---'}</strong></p>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-slate-50 border-t border-slate-100 flex gap-2">
+                        <button onclick="confirmBookingCheckIn('${booking ? booking.id : ''}', '${table.id}')" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                            <i class="fa-solid fa-play mr-1"></i> Khách nhận bàn
+                        </button>
+                        <button onclick="cancelTableBooking('${booking ? booking.id : ''}', '${table.id}')" class="py-2 px-3 rounded-xl bg-slate-200 hover:bg-rose-100 hover:text-rose-700 text-slate-600 font-semibold text-xs transition" title="Hủy đặt">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>`;
+            }
+
+            // 3. TRẠNG THÁI: BẢO TRÌ
+            if (table.status === 'BAO_TRI') {
+                return `
+                <div class="bg-slate-100/80 rounded-2xl border border-slate-300 overflow-hidden flex flex-col justify-between opacity-85">
+                    <div>
+                        <div class="bg-slate-400 px-4 py-3 text-white flex items-center justify-between">
+                            <h4 class="font-bold text-sm">${table.name}</h4>
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-black/20">Bảo trì</span>
+                        </div>
+                        <div class="p-5 text-center space-y-2">
+                            <i class="fa-solid fa-screwdriver-wrench text-2xl text-slate-400"></i>
+                            <p class="text-xs text-slate-500 font-medium">Bàn đang tạm ngưng phục vụ để bảo dưỡng nỉ / băng.</p>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-slate-200/70 border-t border-slate-200">
+                        <button onclick="toggleMaintenance('${table.id}')" class="w-full py-2 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 font-semibold text-xs border border-slate-300 transition">
+                            <i class="fa-solid fa-check mr-1"></i> Hoàn tất bảo trì
+                        </button>
+                    </div>
+                </div>`;
+            }
+
+            // 4. TRẠNG THÁI: TRỐNG (SẴN SÀNG PHỤC VỤ)
+            return `
+            <div class="bg-white rounded-2xl border border-emerald-200 shadow-xs hover:border-emerald-500 hover:shadow-md overflow-hidden flex flex-col justify-between transition group">
+                <div>
+                    <div class="bg-emerald-50 group-hover:bg-emerald-600 px-4 py-3 flex items-center justify-between transition-colors">
+                        <h4 class="font-extrabold text-sm text-emerald-900 group-hover:text-white transition-colors">${table.name}</h4>
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-800 group-hover:bg-white/20 group-hover:text-white transition-colors">
+                            Trống
+                        </span>
+                    </div>
+                    <div class="p-5 text-center space-y-2">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center text-xl group-hover:scale-110 transition">
+                            🎱
+                        </div>
+                        <div class="text-xs font-semibold text-slate-700">${formatCurrency(type.hourlyRate)} / giờ</div>
+                        <p class="text-[11px] text-slate-400">Sẵn sàng đón khách</p>
+                    </div>
+                </div>
+                <div class="p-3 bg-slate-50 border-t border-slate-100 flex gap-2">
+                    <button onclick="openStartSessionModal('${table.id}')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-play"></i> Mở bàn chơi
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        // Real-time Ticker chạy mỗi giây cập nhật đồng hồ và tiền bàn
+        setInterval(() => {
+            const now = new Date();
+            const clockEl = document.getElementById('live-clock');
+            if (clockEl) clockEl.textContent = now.toLocaleTimeString('vi-VN') + ' • ' + now.toLocaleDateString('vi-VN');
+
+            Object.values(db.activeSessions).forEach(session => {
+                const table = db.tables.find(t => t.id === session.tableId);
+                if (!table) return;
+                const type = db.tableTypes.find(tp => tp.id === table.typeId);
+                if (!type) return;
+
+                const timerEl = document.getElementById(`timer-${table.id}`);
+                const tableFeeEl = document.getElementById(`tablefee-${table.id}`);
+                const totalFeeEl = document.getElementById(`totalfee-${table.id}`);
+
+                if (timerEl) {
+                    timerEl.textContent = formatDuration(Date.now() - session.startTime);
+                }
+                if (tableFeeEl && totalFeeEl) {
+                    const { fee: tableFee } = calculateTableFee(session.startTime, type.hourlyRate);
+                    const serviceFee = session.services.reduce((sum, item) => sum + item.qty * item.price, 0);
+                    tableFeeEl.textContent = formatCurrency(tableFee);
+                    totalFeeEl.textContent = formatCurrency(tableFee + serviceFee);
+                }
+            });
+        }, 1000);
+
+        // ==========================================
+        // 6. NGHIỆP VỤ LƯỢT CHƠI (MỞ BÀN, DỊCH VỤ, CHUYỂN BÀN, THANH TOÁN)
+        // ==========================================
+        function openStartSessionModal(tableId) {
+            const table = db.tables.find(t => t.id === tableId);
+            const type = db.tableTypes.find(tp => tp.id === table.typeId);
+
+            document.getElementById('start-table-id').value = tableId;
+            document.getElementById('start-modal-title').textContent = `Mở bàn: ${table.name}`;
+            document.getElementById('start-table-rate').textContent = `${formatCurrency(type.hourlyRate)} / giờ`;
+            document.getElementById('start-session-note').value = '';
+
+            const custSelect = document.getElementById('start-customer-select');
+            custSelect.innerHTML = '<option value="GUEST">Khách vãng lai (Không tích điểm)</option>' +
+                db.customers.map(c => `<option value="${c.id}">${c.name} - ${c.phone} (${c.points} điểm)</option>`).join('');
+
+            openModal('modal-start-session');
+        }
+
+        document.getElementById('start-session-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const tableId = document.getElementById('start-table-id').value;
+            const customerId = document.getElementById('start-customer-select').value;
+            const note = document.getElementById('start-session-note').value.trim();
+
+            const table = db.tables.find(t => t.id === tableId);
+            if (!table) return;
+
+            table.status = 'DANG_CHOI';
+            db.activeSessions[tableId] = {
+                sessionId: 'LC' + Date.now().toString().slice(-5),
+                tableId,
+                customerId,
+                startTime: Date.now(),
+                note,
+                services: []
+            };
+
+            saveDatabase();
+            closeModal('modal-start-session');
+            renderTablesGrid();
+            showToast(`Đã mở ${table.name} và bắt đầu tính giờ!`);
+        });
+
+        // Gọi dịch vụ / Đồ uống
+        function openOrderServiceModal(tableId) {
+            currentOrderTableId = tableId;
+            const table = db.tables.find(t => t.id === tableId);
+            document.getElementById('order-modal-title').textContent = `Gọi dịch vụ & Đồ uống - ${table.name}`;
+            renderOrderServiceModalContent();
+            openModal('modal-order-service');
+        }
+
+        function renderOrderServiceModalContent() {
+            const session = db.activeSessions[currentOrderTableId];
+            if (!session) return;
+
+            // Render Menu
+            const menuList = document.getElementById('order-menu-list');
+            menuList.innerHTML = db.services.filter(s => s.active).map(srv => `
+                <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-emerald-400 bg-white transition">
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">${srv.name}</div>
+                        <div class="text-[11px] text-slate-500">${srv.category} • <span class="text-emerald-700 font-semibold">${formatCurrency(srv.price)}/${srv.unit}</span></div>
+                    </div>
+                    <button onclick="addServiceToSession('${srv.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-600 text-emerald-800 hover:text-white text-xs font-bold transition">
+                        + Thêm
+                    </button>
+                </div>
+            `).join('');
+
+            // Render Current Ordered Items
+            const currentList = document.getElementById('order-current-list');
+            if (session.services.length === 0) {
+                currentList.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Chưa gọi dịch vụ nào cho bàn này.</div>`;
+            } else {
+                currentList.innerHTML = session.services.map(item => {
+                    const srv = db.services.find(s => s.id === item.serviceId);
+                    return `
+                    <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200 text-xs">
+                        <div class="min-w-0 flex-1 pr-2">
+                            <div class="font-bold text-slate-800 truncate">${srv ? srv.name : 'Dịch vụ'}</div>
+                            <div class="text-[11px] text-slate-500">${formatCurrency(item.price)} x ${item.qty} = <strong>${formatCurrency(item.price * item.qty)}</strong></div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="updateSessionServiceQty('${item.serviceId}', -1)" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-600 font-bold">-</button>
+                            <span class="w-5 text-center font-bold">${item.qty}</span>
+                            <button onclick="updateSessionServiceQty('${item.serviceId}', 1)" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-600 font-bold">+</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            const totalQty = session.services.reduce((s, i) => s + i.qty, 0);
+            const totalAmount = session.services.reduce((s, i) => s + i.qty * i.price, 0);
+            document.getElementById('order-items-count').textContent = `${totalQty} món`;
+            document.getElementById('order-total-service-amount').textContent = formatCurrency(totalAmount);
+        }
+
+        function addServiceToSession(serviceId) {
+            const session = db.activeSessions[currentOrderTableId];
+            const srv = db.services.find(s => s.id === serviceId);
+            if (!session || !srv) return;
+
+            const existing = session.services.find(i => i.serviceId === serviceId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                session.services.push({ serviceId, qty: 1, price: srv.price });
+            }
+
+            saveDatabase();
+            renderOrderServiceModalContent();
+            renderTablesGrid();
+        }
+
+        function updateSessionServiceQty(serviceId, delta) {
+            const session = db.activeSessions[currentOrderTableId];
+            if (!session) return;
+
+            const idx = session.services.findIndex(i => i.serviceId === serviceId);
+            if (idx === -1) return;
+
+            session.services[idx].qty += delta;
+            if (session.services[idx].qty <= 0) {
+                session.services.splice(idx, 1);
+            }
+
+            saveDatabase();
+            renderOrderServiceModalContent();
+            renderTablesGrid();
+        }
+
+        // Chuyển bàn
+        function openTransferModal(fromTableId) {
+            const fromTable = db.tables.find(t => t.id === fromTableId);
+            const emptyTables = db.tables.filter(t => t.status === 'TRONG');
+
+            if (emptyTables.length === 0) {
+                showToast('Hiện không còn bàn trống nào để chuyển!', 'warning');
+                return;
+            }
+
+            document.getElementById('transfer-from-id').value = fromTableId;
+            document.getElementById('transfer-modal-title').textContent = `Chuyển từ ${fromTable.name}`;
+            document.getElementById('transfer-to-select').innerHTML = emptyTables.map(t => {
+                const tp = db.tableTypes.find(type => type.id === t.typeId);
+                return `<option value="${t.id}">${t.name} (${tp.name} - ${formatCurrency(tp.hourlyRate)}/h)</option>`;
+            }).join('');
+
+            openModal('modal-transfer-table');
+        }
+
+        document.getElementById('transfer-table-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const fromId = document.getElementById('transfer-from-id').value;
+            const toId = document.getElementById('transfer-to-select').value;
+
+            const fromTable = db.tables.find(t => t.id === fromId);
+            const toTable = db.tables.find(t => t.id === toId);
+            const session = db.activeSessions[fromId];
+
+            if (!fromTable || !toTable || !session) return;
+
+            // Di chuyển session
+            session.tableId = toId;
+            db.activeSessions[toId] = session;
+            delete db.activeSessions[fromId];
+
+            fromTable.status = 'TRONG';
+            toTable.status = 'DANG_CHOI';
+
+            saveDatabase();
+            closeModal('modal-transfer-table');
+            renderTablesGrid();
+            showToast(`Đã chuyển lượt chơi từ ${fromTable.name} sang ${toTable.name}!`);
+        });
+
+        // Kết thúc & Thanh toán
+        function openCheckoutModal(tableId) {
+            const table = db.tables.find(t => t.id === tableId);
+            const type = db.tableTypes.find(tp => tp.id === table.typeId);
+            const session = db.activeSessions[tableId];
+            if (!table || !session) return;
+
+            const endTime = Date.now();
+            const customer = db.customers.find(c => c.id === session.customerId);
+            const { minutes, fee: tableFee } = calculateTableFee(session.startTime, type.hourlyRate, endTime);
+            const serviceFee = session.services.reduce((sum, i) => sum + i.qty * i.price, 0);
+            const grandTotal = tableFee + serviceFee;
+
+            document.getElementById('checkout-table-id').value = tableId;
+            document.getElementById('co-table-name').textContent = `${table.name} (${type.name})`;
+            document.getElementById('co-customer-name').textContent = customer ? `${customer.name} (${customer.phone})` : 'Khách vãng lai';
+            document.getElementById('co-time-range').textContent = `${formatTimeShort(session.startTime)} - ${formatTimeShort(endTime)}`;
+            document.getElementById('co-duration').textContent = `${minutes} phút (${(minutes / 60).toFixed(2)} giờ)`;
+            document.getElementById('co-rate-detail').textContent = `${minutes} phút × ${formatCurrency(type.hourlyRate)}/giờ`;
+            document.getElementById('co-table-fee').textContent = formatCurrency(tableFee);
+
+            const breakdownEl = document.getElementById('co-services-breakdown');
+            if (session.services.length === 0) {
+                breakdownEl.innerHTML = `<div class="text-slate-400 italic text-[11px]">Không sử dụng dịch vụ đi kèm</div>`;
+            } else {
+                breakdownEl.innerHTML = session.services.map(item => {
+                    const srv = db.services.find(s => s.id === item.serviceId);
+                    return `
+                    <div class="flex justify-between text-slate-600">
+                        <span>${srv ? srv.name : 'Dịch vụ'} (×${item.qty})</span>
+                        <span class="font-medium">${formatCurrency(item.qty * item.price)}</span>
+                    </div>`;
+                }).join('');
+            }
+
+            document.getElementById('co-grand-total').textContent = formatCurrency(grandTotal);
+            openModal('modal-checkout');
+        }
+
+        function confirmCheckout() {
+            const tableId = document.getElementById('checkout-table-id').value;
+            const table = db.tables.find(t => t.id === tableId);
+            const type = db.tableTypes.find(tp => tp.id === table.typeId);
+            const session = db.activeSessions[tableId];
+            if (!table || !session) return;
+
+            const endTime = Date.now();
+            const paymentMethod = document.querySelector('input[name="payment-method"]:checked').value;
+            const { minutes, fee: tableFee } = calculateTableFee(session.startTime, type.hourlyRate, endTime);
+
+            const itemsDetail = session.services.map(item => {
+                const srv = db.services.find(s => s.id === item.serviceId);
+                return {
+                    name: srv ? srv.name : 'Dịch vụ',
+                    qty: item.qty,
+                    price: item.price,
+                    total: item.qty * item.price
+                };
+            });
+
+            const serviceFee = itemsDetail.reduce((sum, i) => sum + i.total, 0);
+            const totalAmount = tableFee + serviceFee;
+
+            // Cộng điểm tích lũy cho khách hàng (10.000đ = 1 điểm)
+            let customerName = 'Khách vãng lai';
+            if (session.customerId !== 'GUEST') {
+                const cust = db.customers.find(c => c.id === session.customerId);
+                if (cust) {
+                    customerName = cust.name;
+                    const earnedPoints = Math.floor(totalAmount / 10000);
+                    cust.points += earnedPoints;
+                }
+            }
+
+            const newInvoice = {
+                id: 'HD' + Date.now().toString().slice(-6),
+                tableName: table.name,
+                customerName,
+                staffName: currentUser.name,
+                startTime: session.startTime,
+                endTime,
+                durationMinutes: minutes,
+                hourlyRate: type.hourlyRate,
+                tableFee,
+                serviceFee,
+                totalAmount,
+                paymentMethod,
+                items: itemsDetail
+            };
+
+            db.invoices.unshift(newInvoice);
+            delete db.activeSessions[tableId];
+            table.status = 'TRONG';
+
+            saveDatabase();
+            closeModal('modal-checkout');
+            renderTablesGrid();
+            showToast(`Thanh toán thành công ${formatCurrency(totalAmount)}! Đã xuất hóa đơn.`);
+            viewInvoiceDetail(newInvoice.id);
+        }
+
+        // ==========================================
+        // 7. QUẢN LÝ ĐẶT BÀN (BOOKING)
+        // ==========================================
+        function populateBookingSelects() {
+            const select = document.getElementById('bk-table');
+            select.innerHTML = db.tables
+                .filter(t => t.status !== 'BAO_TRI')
+                .map(t => {
+                    const tp = db.tableTypes.find(type => type.id === t.typeId);
+                    const statusText = t.status === 'TRONG' ? 'Trống' : (t.status === 'DANG_CHOI' ? 'Đang có khách' : 'Đã có lịch');
+                    return `<option value="${t.id}">${t.name} (${tp.name}) - [${statusText}]</option>`;
+                }).join('');
+
+            // Set default datetime to +30 mins
+            const defaultTime = new Date(Date.now() + 30 * 60000);
+            defaultTime.setMinutes(defaultTime.getMinutes() - defaultTime.getTimezoneOffset());
+            document.getElementById('bk-time').value = defaultTime.toISOString().slice(0, 16);
+        }
+
+        document.getElementById('booking-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const customerName = document.getElementById('bk-name').value.trim();
+            const phone = document.getElementById('bk-phone').value.trim();
+            const tableId = document.getElementById('bk-table').value;
+            const bookingTime = document.getElementById('bk-time').value;
+            const note = document.getElementById('bk-note').value.trim();
+
+            const table = db.tables.find(t => t.id === tableId);
+            if (!table) return;
+
+            // Kiểm tra trùng lịch
+            if (table.status === 'BAO_TRI') {
+                showToast('Bàn này đang bảo trì, vui lòng chọn bàn khác!', 'error');
+                return;
+            }
+            const conflict = db.bookings.find(b =>
+                b.tableId === tableId &&
+                b.status === 'CHO_NHAN' &&
+                Math.abs(new Date(b.bookingTime) - new Date(bookingTime)) < 2 * 3600 * 1000
+            );
+            if (conflict) {
+                showToast(`Trùng lịch! ${table.name} đã được khách ${conflict.customerName} đặt trong khung giờ này.`, 'error');
+                return;
+            }
+
+            const newBooking = {
+                id: 'DB' + Date.now().toString().slice(-4),
+                customerName,
+                phone,
+                tableId,
+                bookingTime,
+                note,
+                status: 'CHO_NHAN'
+            };
+
+            db.bookings.unshift(newBooking);
+            if (table.status === 'TRONG') {
+                table.status = 'DAT_TRUOC';
+            }
+
+            saveDatabase();
+            this.reset();
+            populateBookingSelects();
+            renderBookings();
+            updateBadgesAndCounts();
+            showToast(`Đã tạo lịch đặt ${table.name} cho khách ${customerName}!`);
+        });
+
+        function renderBookings() {
+            const filter = document.getElementById('bk-status-filter').value;
+            const tbody = document.getElementById('bookings-table-body');
+
+            const list = db.bookings.filter(b => filter === 'ALL' || b.status === filter);
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Không có dữ liệu đặt bàn phù hợp.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(bk => {
+                const table = db.tables.find(t => t.id === bk.tableId);
+                const statusBadge = {
+                    'CHO_NHAN': '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Chờ nhận bàn</span>',
+                    'DA_NHAN': '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Đã nhận bàn</span>',
+                    'DA_HUY': '<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold">Đã hủy</span>'
+                }[bk.status];
+
+                const actions = bk.status === 'CHO_NHAN' ? `
+                    <div class="flex items-center justify-end gap-1.5">
+                        <button onclick="confirmBookingCheckIn('${bk.id}', '${bk.tableId}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                            Nhận bàn
+                        </button>
+                        <button onclick="cancelTableBooking('${bk.id}', '${bk.tableId}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                            Hủy
+                        </button>
+                    </div>
+                ` : `<span class="text-xs text-slate-400">---</span>`;
+
+                return `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3 px-3 font-bold text-slate-700 text-xs">#${bk.id}</td>
+                    <td class="py-3 px-3">
+                        <div class="font-semibold text-slate-800 text-xs">${bk.customerName}</div>
+                        <div class="text-[11px] text-slate-500">${bk.phone}</div>
+                    </td>
+                    <td class="py-3 px-3 font-bold text-emerald-700 text-xs">${table ? table.name : bk.tableId}</td>
+                    <td class="py-3 px-3 text-xs text-slate-600">
+                        <div>${formatDateTime(bk.bookingTime)}</div>
+                        ${bk.note ? `<div class="text-[11px] text-slate-400 italic">${bk.note}</div>` : ''}
+                    </td>
+                    <td class="py-3 px-3">${statusBadge}</td>
+                    <td class="py-3 px-3 text-right">${actions}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function confirmBookingCheckIn(bookingId, tableId) {
+            const table = db.tables.find(t => t.id === tableId);
+            if (!table) return;
+
+            if (table.status === 'DANG_CHOI') {
+                showToast(`${table.name} hiện vẫn đang có khách chơi, chưa thể nhận bàn!`, 'warning');
+                return;
+            }
+
+            const booking = db.bookings.find(b => b.id === bookingId);
+            if (booking) {
+                booking.status = 'DA_NHAN';
+            }
+
+            // Tìm khách hàng theo SĐT nếu có
+            let custId = 'GUEST';
+            if (booking) {
+                const existingCust = db.customers.find(c => c.phone === booking.phone);
+                if (existingCust) custId = existingCust.id;
+            }
+
+            table.status = 'DANG_CHOI';
+            db.activeSessions[tableId] = {
+                sessionId: 'LC' + Date.now().toString().slice(-5),
+                tableId,
+                customerId: custId,
+                startTime: Date.now(),
+                note: booking ? `Khách đặt trước: ${booking.customerName}` : '',
+                services: []
+            };
+
+            saveDatabase();
+            renderBookings();
+            renderTablesGrid();
+            showToast(`Khách đã nhận ${table.name} và bắt đầu tính giờ!`);
+            navigateTo('tables');
+        }
+
+        function cancelTableBooking(bookingId, tableId) {
+            const booking = db.bookings.find(b => b.id === bookingId);
+            if (booking) booking.status = 'DA_HUY';
+
+            const table = db.tables.find(t => t.id === tableId);
+            if (table && table.status === 'DAT_TRUOC') {
+                table.status = 'TRONG';
+            }
+
+            saveDatabase();
+            renderBookings();
+            renderTablesGrid();
+            showToast('Đã hủy lịch đặt bàn.', 'info');
+        }
+
+        // ==========================================
+        // 8. HÓA ĐƠN & BÁO CÁO DOANH THU (CHARTS)
+        // ==========================================
+        function renderDashboardKPIs() {
+            const totalRevenue = db.invoices.reduce((s, inv) => s + inv.totalAmount, 0);
+            const serviceRevenue = db.invoices.reduce((s, inv) => s + inv.serviceFee, 0);
+            const activeCount = db.tables.filter(t => t.status === 'DANG_CHOI').length;
+
+            document.getElementById('kpi-total-revenue').textContent = formatCurrency(totalRevenue);
+            document.getElementById('kpi-total-sessions').textContent = `${db.invoices.length} lượt`;
+            document.getElementById('kpi-active-tables').textContent = `${activeCount} / ${db.tables.length} bàn`;
+            document.getElementById('kpi-service-revenue').textContent = formatCurrency(serviceRevenue);
+        }
+
+        function renderCharts() {
+            const totalTableFee = db.invoices.reduce((s, inv) => s + inv.tableFee, 0);
+            const totalServiceFee = db.invoices.reduce((s, inv) => s + inv.serviceFee, 0);
+
+            // 1. Bar Chart: Doanh thu 7 ngày (kết hợp dữ liệu mẫu lịch sử + hôm nay)
+            const todayTotal = db.invoices
+                .filter(inv => new Date(inv.endTime).toDateString() === new Date().toDateString())
+                .reduce((s, inv) => s + inv.totalAmount, 0);
+
+            const labels = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Hôm nay'];
+            const values = [420000, 580000, 490000, 650000, 890000, 1150000, Math.max(todayTotal, 240000)];
+
+            const barCtx = document.getElementById('revenueBarChart').getContext('2d');
+            if (barChartInstance) barChartInstance.destroy();
+            barChartInstance = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Doanh thu (VNĐ)',
+                        data: values,
+                        backgroundColor: ['#a7f3d0', '#a7f3d0', '#a7f3d0', '#a7f3d0', '#34d399', '#10b981', '#059669'],
+                        borderRadius: 8,
+                        barThickness: 28
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: (val) => (val / 1000) + 'k'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Doughnut Chart: Cơ cấu doanh thu
+            const doughCtx = document.getElementById('revenueDoughnutChart').getContext('2d');
+            if (doughnutChartInstance) doughnutChartInstance.destroy();
+            doughnutChartInstance = new Chart(doughCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Tiền giờ chơi bàn', 'Tiền dịch vụ & Đồ uống'],
+                    datasets: [{
+                        data: [totalTableFee || 412500, totalServiceFee || 185000],
+                        backgroundColor: ['#059669', '#f59e0b'],
+                        borderWidth: 0,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderInvoices() {
+            const search = document.getElementById('invoice-search').value.toLowerCase();
+            const methodFilter = document.getElementById('invoice-payment-filter').value;
+            const tbody = document.getElementById('invoices-table-body');
+
+            const filtered = db.invoices.filter(inv => {
+                const matchSearch = inv.id.toLowerCase().includes(search) ||
+                    inv.tableName.toLowerCase().includes(search) ||
+                    inv.customerName.toLowerCase().includes(search);
+                const matchMethod = methodFilter === 'ALL' || inv.paymentMethod === methodFilter;
+                return matchSearch && matchMethod;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-xs text-slate-400">Không tìm thấy hóa đơn phù hợp.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(inv => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-3 font-bold text-emerald-700 text-xs">#${inv.id}</td>
+                    <td class="py-3 px-3 font-semibold text-slate-800 text-xs">${inv.tableName}</td>
+                    <td class="py-3 px-3 text-xs text-slate-600">${inv.customerName}</td>
+                    <td class="py-3 px-3 text-xs text-slate-500">${formatDateTime(inv.endTime)}</td>
+                    <td class="py-3 px-3 text-xs text-slate-700">${formatCurrency(inv.tableFee)}</td>
+                    <td class="py-3 px-3 text-xs text-amber-600 font-medium">${formatCurrency(inv.serviceFee)}</td>
+                    <td class="py-3 px-3 font-extrabold text-slate-800 text-xs">${formatCurrency(inv.totalAmount)}</td>
+                    <td class="py-3 px-3">
+                        <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-medium">${inv.paymentMethod}</span>
+                    </td>
+                    <td class="py-3 px-3 text-right">
+                        <button onclick="viewInvoiceDetail('${inv.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-xs font-semibold transition">
+                            <i class="fa-solid fa-eye mr-1"></i>Xem
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function viewInvoiceDetail(invoiceId) {
+            const inv = db.invoices.find(i => i.id === invoiceId);
+            if (!inv) return;
+
+            document.getElementById('inv-detail-id').textContent = `HÓA ĐƠN #${inv.id}`;
+            document.getElementById('inv-detail-table').textContent = inv.tableName;
+            document.getElementById('inv-detail-customer').textContent = inv.customerName;
+            document.getElementById('inv-detail-staff').textContent = inv.staffName;
+            document.getElementById('inv-detail-time').textContent = `${formatTimeShort(inv.startTime)} - ${formatTimeShort(inv.endTime)} (${inv.durationMinutes}p)`;
+            document.getElementById('inv-detail-method').textContent = inv.paymentMethod;
+            document.getElementById('inv-detail-total').textContent = formatCurrency(inv.totalAmount);
+
+            let rowsHtml = `
+                <tr>
+                    <td class="py-1.5 font-medium">Tiền giờ chơi (${inv.durationMinutes} phút × ${formatCurrency(inv.hourlyRate)}/h)</td>
+                    <td class="py-1.5 text-center">1</td>
+                    <td class="py-1.5 text-right font-semibold">${formatCurrency(inv.tableFee)}</td>
+                </tr>
+            `;
+
+            inv.items.forEach(item => {
+                rowsHtml += `
+                <tr>
+                    <td class="py-1.5">${item.name}</td>
+                    <td class="py-1.5 text-center">${item.qty}</td>
+                    <td class="py-1.5 text-right">${formatCurrency(item.total)}</td>
+                </tr>`;
+            });
+
+            document.getElementById('inv-detail-items').innerHTML = rowsHtml;
+            openModal('modal-invoice-detail');
+        }
+
+        // ==========================================
+        // 9. QUẢN LÝ DANH MỤC (CRUD BÀN, DỊCH VỤ, KHÁCH HÀNG, NHÂN VIÊN)
+        // ==========================================
+        function renderCatalogTables() {
+            // Loại bàn & Giá
+            const typesEl = document.getElementById('table-types-list');
+            typesEl.innerHTML = db.tableTypes.map(tp => `
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-2">
+                    <div>
+                        <div class="font-bold text-xs text-slate-800">${tp.name}</div>
+                        <div class="text-sm font-extrabold text-emerald-700 mt-0.5">${formatCurrency(tp.hourlyRate)} / giờ</div>
+                    </div>
+                    <button onclick="editTableTypeRate('${tp.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-500 text-xs font-semibold text-slate-700">
+                        <i class="fa-solid fa-pen text-emerald-600 mr-1"></i>Sửa giá
+                    </button>
+                </div>
+            `).join('');
+
+            // Danh sách Bàn
+            const tbody = document.getElementById('catalog-tables-body');
+            tbody.innerHTML = db.tables.map(t => {
+                const tp = db.tableTypes.find(type => type.id === t.typeId);
+                const statusMap = {
+                    'TRONG': '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Trống</span>',
+                    'DANG_CHOI': '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold">Đang chơi</span>',
+                    'DAT_TRUOC': '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Đặt trước</span>',
+                    'BAO_TRI': '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-bold">Bảo trì</span>'
+                };
+
+                return `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-3 font-bold text-xs text-slate-600">${t.id}</td>
+                    <td class="py-3 px-3 font-bold text-xs text-slate-800">${t.name}</td>
+                    <td class="py-3 px-3 text-xs text-slate-600">${tp ? tp.name : ''}</td>
+                    <td class="py-3 px-3 text-xs font-semibold text-emerald-700">${tp ? formatCurrency(tp.hourlyRate) : 0}</td>
+                    <td class="py-3 px-3">${statusMap[t.status]}</td>
+                    <td class="py-3 px-3 text-right space-x-1">
+                        <button onclick="toggleMaintenance('${t.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold" title="Đổi trạng thái bảo trì">
+                            <i class="fa-solid fa-wrench"></i>
+                        </button>
+                        <button onclick="deleteTable('${t.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold" title="Xóa bàn">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function toggleMaintenance(tableId) {
+            const table = db.tables.find(t => t.id === tableId);
+            if (!table) return;
+            if (table.status === 'DANG_CHOI') {
+                showToast('Không thể bảo trì bàn đang có khách chơi!', 'warning');
+                return;
+            }
+            table.status = table.status === 'BAO_TRI' ? 'TRONG' : 'BAO_TRI';
+            saveDatabase();
+            renderCatalogTables();
+            renderTablesGrid();
+            showToast(`Đã cập nhật trạng thái ${table.name}!`);
+        }
+
+        function deleteTable(tableId) {
+            const table = db.tables.find(t => t.id === tableId);
+            if (!table) return;
+            if (table.status === 'DANG_CHOI') {
+                showToast('Không thể xóa bàn đang hoạt động!', 'error');
+                return;
+            }
+            db.tables = db.tables.filter(t => t.id !== tableId);
+            saveDatabase();
+            renderCatalogTables();
+            renderTablesGrid();
+            showToast(`Đã xóa ${table.name}.`, 'info');
+        }
+
+        function editTableTypeRate(typeId) {
+            const tp = db.tableTypes.find(t => t.id === typeId);
+            if (!tp) return;
+            openCrudModal(`Cập nhật đơn giá: ${tp.name}`, `
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Đơn giá theo giờ (VNĐ) *</label>
+                    <input type="number" id="crud-rate" value="${tp.hourlyRate}" step="5000" min="10000" required
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+            `, () => {
+                tp.hourlyRate = Number(document.getElementById('crud-rate').value);
+                saveDatabase();
+                renderCatalogTables();
+                renderTablesGrid();
+                showToast('Đã cập nhật đơn giá mới!');
+            });
+        }
+
+        function openTableFormModal() {
+            const typeOptions = db.tableTypes.map(tp => `<option value="${tp.id}">${tp.name} (${formatCurrency(tp.hourlyRate)}/h)</option>`).join('');
+            openCrudModal('Thêm Bàn Bi-a mới', `
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tên bàn *</label>
+                    <input type="text" id="crud-tname" required placeholder="VD: Bàn Pool 07" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Loại bàn *</label>
+                    <select id="crud-ttype" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">${typeOptions}</select>
+                </div>
+            `, () => {
+                const name = document.getElementById('crud-tname').value.trim();
+                const typeId = document.getElementById('crud-ttype').value;
+                db.tables.push({
+                    id: 'B' + String(db.tables.length + 1).padStart(2, '0') + Math.floor(Math.random() * 10),
+                    name,
+                    typeId,
+                    status: 'TRONG'
+                });
+                saveDatabase();
+                renderCatalogTables();
+                renderTablesGrid();
+                showToast(`Đã thêm ${name} vào danh sách!`);
+            });
+        }
+
+        // Dịch vụ & Đồ uống
+        function renderServicesCatalog() {
+            const search = document.getElementById('service-search').value.toLowerCase();
+            const tbody = document.getElementById('services-catalog-body');
+            const isAdmin = currentUser?.role === 'ADMIN';
+
+            const filtered = db.services.filter(s => s.name.toLowerCase().includes(search) || s.category.toLowerCase().includes(search));
+            tbody.innerHTML = filtered.map(srv => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-3 font-bold text-xs text-slate-600">${srv.id}</td>
+                    <td class="py-3 px-3 font-bold text-xs text-slate-800">${srv.name}</td>
+                    <td class="py-3 px-3 text-xs text-slate-600">${srv.category}</td>
+                    <td class="py-3 px-3 text-xs text-slate-600">${srv.unit}</td>
+                    <td class="py-3 px-3 font-bold text-xs text-emerald-700">${formatCurrency(srv.price)}</td>
+                    <td class="py-3 px-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${srv.active ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                            ${srv.active ? 'Còn hàng' : 'Tạm hết'}
+                        </span>
+                    </td>
+                    <td class="py-3 px-3 text-right space-x-1">
+                        <button onclick="toggleServiceStatus('${srv.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 text-xs font-semibold" title="Đổi trạng thái">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                        ${isAdmin ? `
+                        <button onclick="deleteService('${srv.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function toggleServiceStatus(id) {
+            const srv = db.services.find(s => s.id === id);
+            if (!srv) return;
+            srv.active = !srv.active;
+            saveDatabase();
+            renderServicesCatalog();
+            showToast(`Đã cập nhật trạng thái món: ${srv.name}`);
+        }
+
+        function deleteService(id) {
+            db.services = db.services.filter(s => s.id !== id);
+            saveDatabase();
+            renderServicesCatalog();
+            showToast('Đã xóa dịch vụ khỏi thực đơn.', 'info');
+        }
+
+        function openServiceFormModal() {
+            openCrudModal('Thêm Dịch vụ / Đồ uống mới', `
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tên món / dịch vụ *</label>
+                    <input type="text" id="crud-sname" required placeholder="VD: Trà chanh / Găng tay bi-a" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Danh mục</label>
+                        <select id="crud-scat" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                            <option value="Đồ uống">Đồ uống</option>
+                            <option value="Đồ ăn nhẹ">Đồ ăn nhẹ</option>
+                            <option value="Phụ phí">Phụ phí</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Đơn vị tính *</label>
+                        <input type="text" id="crud-sunit" required value="Lon" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Đơn giá bán (VNĐ) *</label>
+                    <input type="number" id="crud-sprice" required step="1000" min="1000" value="20000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+            `, () => {
+                db.services.push({
+                    id: 'DV' + Date.now().toString().slice(-3),
+                    name: document.getElementById('crud-sname').value.trim(),
+                    category: document.getElementById('crud-scat').value,
+                    unit: document.getElementById('crud-sunit').value.trim(),
+                    price: Number(document.getElementById('crud-sprice').value),
+                    active: true
+                });
+                saveDatabase();
+                renderServicesCatalog();
+                showToast('Đã thêm dịch vụ mới!');
+            });
+        }
+
+        // Khách hàng
+        function renderCustomers() {
+            const search = document.getElementById('customer-search').value.toLowerCase();
+            const tbody = document.getElementById('customers-table-body');
+
+            const filtered = db.customers.filter(c => c.name.toLowerCase().includes(search) || c.phone.includes(search));
+            tbody.innerHTML = filtered.map(c => {
+                let tier = '<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">Thành viên Bạc</span>';
+                if (c.points >= 200) tier = '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">👑 VIP Kim Cương</span>';
+                else if (c.points >= 100) tier = '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Thành viên Vàng</span>';
+
+                return `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-3 font-bold text-xs text-slate-600">${c.id}</td>
+                    <td class="py-3 px-3 font-bold text-xs text-slate-800">${c.name}</td>
+                    <td class="py-3 px-3 text-xs text-slate-600">${c.phone}</td>
+                    <td class="py-3 px-3">${tier}</td>
+                    <td class="py-3 px-3 font-extrabold text-xs text-emerald-700">${c.points} điểm</td>
+                    <td class="py-3 px-3 text-right">
+                        <button onclick="deleteCustomer('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function deleteCustomer(id) {
+            db.customers = db.customers.filter(c => c.id !== id);
+            saveDatabase();
+            renderCustomers();
+            showToast('Đã xóa khách hàng.', 'info');
+        }
+
+        function openCustomerFormModal() {
+            openCrudModal('Thêm Khách hàng Thành viên', `
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Họ và tên khách hàng *</label>
+                    <input type="text" id="crud-cname" required placeholder="VD: Nguyễn Thành Đạt" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Số điện thoại *</label>
+                    <input type="tel" id="crud-cphone" required placeholder="VD: 0912999888" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Điểm khởi tạo</label>
+                    <input type="number" id="crud-cpoints" value="10" min="0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+            `, () => {
+                db.customers.push({
+                    id: 'KH' + Date.now().toString().slice(-3),
+                    name: document.getElementById('crud-cname').value.trim(),
+                    phone: document.getElementById('crud-cphone').value.trim(),
+                    points: Number(document.getElementById('crud-cpoints').value)
+                });
+                saveDatabase();
+                renderCustomers();
+                showToast('Đã thêm khách hàng thành viên!');
+            });
+        }
+
+        // Nhân viên
+        function renderStaff() {
+            const tbody = document.getElementById('staff-table-body');
+            tbody.innerHTML = db.staff.map(st => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-3 font-bold text-xs text-slate-600">${st.id}</td>
+                    <td class="py-3 px-3 font-bold text-xs text-slate-800">${st.name}</td>
+                    <td class="py-3 px-3 text-xs text-slate-600">${st.phone}</td>
+                    <td class="py-3 px-3 text-xs text-slate-600">${st.position}</td>
+                    <td class="py-3 px-3 font-mono text-xs text-slate-700">${st.username}</td>
+                    <td class="py-3 px-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${st.role === 'ADMIN' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}">
+                            ${st.role === 'ADMIN' ? 'Quản lý (Admin)' : 'Thu ngân (Staff)'}
+                        </span>
+                    </td>
+                    <td class="py-3 px-3 text-right">
+                        ${st.username !== 'admin' ? `
+                        <button onclick="deleteStaff('${st.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>` : '<span class="text-[11px] text-slate-400">Mặc định</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteStaff(id) {
+            db.staff = db.staff.filter(s => s.id !== id);
+            saveDatabase();
+            renderStaff();
+            showToast('Đã xóa nhân viên.', 'info');
+        }
+
+        function openStaffFormModal() {
+            openCrudModal('Thêm Nhân viên & Tài khoản', `
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Họ và tên nhân viên *</label>
+                    <input type="text" id="crud-stname" required placeholder="VD: Vũ Hoàng Long" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Số điện thoại *</label>
+                        <input type="tel" id="crud-stphone" required placeholder="0988..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Chức vụ *</label>
+                        <input type="text" id="crud-stpos" required value="Thu ngân ca tối" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tên đăng nhập *</label>
+                        <input type="text" id="crud-stuser" required placeholder="longvh" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Quyền hệ thống</label>
+                        <select id="crud-strole" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                            <option value="STAFF">Thu ngân (Staff)</option>
+                            <option value="ADMIN">Quản lý (Admin)</option>
+                        </select>
+                    </div>
+                </div>
+            `, () => {
+                db.staff.push({
+                    id: 'NV' + Date.now().toString().slice(-3),
+                    name: document.getElementById('crud-stname').value.trim(),
+                    phone: document.getElementById('crud-stphone').value.trim(),
+                    position: document.getElementById('crud-stpos').value.trim(),
+                    username: document.getElementById('crud-stuser').value.trim().toLowerCase(),
+                    password: '123',
+                    role: document.getElementById('crud-strole').value
+                });
+                saveDatabase();
+                renderStaff();
+                showToast('Đã tạo tài khoản nhân viên mới!');
+            });
+        }
+
+        // Generic CRUD Modal Handler
+        let currentCrudSubmitHandler = null;
+        function openCrudModal(title, fieldsHtml, onSubmit) {
+            document.getElementById('crud-modal-title').textContent = title;
+            document.getElementById('crud-fields').innerHTML = fieldsHtml;
+            currentCrudSubmitHandler = onSubmit;
+            openModal('modal-crud');
+        }
+
+        document.getElementById('crud-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (currentCrudSubmitHandler) {
+                currentCrudSubmitHandler();
+            }
+            closeModal('modal-crud');
+        });
+
+        // Reset Demo Data
+        function confirmResetDemoData() {
+            openCrudModal('Khôi phục dữ liệu mẫu bảo vệ đồ án', `
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Thao tác này sẽ đưa toàn bộ danh sách bàn bi-a, lượt chơi đang chạy, lịch đặt bàn và hóa đơn về trạng thái dữ liệu mẫu chuẩn ban đầu để tiện trình bày demo.
+                </p>
+            `, () => {
+                db = getInitialSeedData();
+                saveDatabase(db);
+                populateFilters();
+                navigateTo('tables');
+                showToast('Đã khôi phục toàn bộ dữ liệu mẫu thành công!', 'success');
+            });
+        }
+    </script>
+</body>
+</html>
